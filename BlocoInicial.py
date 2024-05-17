@@ -155,4 +155,4 @@ Por favor saia do sistema e o rode novamente sem interrupções desta vez.''')
 
 except KeyboardInterrupt:
     print('''Erro 022: Codigo Interrompido.
-Por favor saia do sistema e o rode novamente sem interrupções desta vez.''')
+Por favor saia do sistema e o rode novamente sem interrupções desta vez...''')
