@@ -1,4 +1,4 @@
-# Ver. 1.4.3 -- {Em construção}
+# Ver. 1.4.3 -- {Em construção} -- Está sendo enviada ao github
 import pandas as pd
 import io
 import os
