@@ -61,7 +61,7 @@ Por favor saia do sistema e o rode novamente sem interrupções desta vez.''')
             break
 
     while not blocoloop:  # Loop para as funcionalidades do sistema
-                print('''Opções válidas para escolha:\n
+        print('''Opções válidas para escolha:\n
 1. Carregar dados do Serasa;
 2. Carregar propostas de crédito;
 3. Analisar propostas de crédito;
@@ -91,8 +91,6 @@ Por favor saia do sistema e o rode novamente sem interrupções desta vez.''')
                             print("\nOs dados da planilha selecionada foram armazenados internamente.\n")
 
                             mostrardados = input("Ver dados armazenados? (Sim ou Não)\n")
-
-
                             while True:
                                 if mostrardados == "sim" or mostrardados == "s" or mostrardados == "Sim":
                                     print("\nDados extraídos:\n")
@@ -158,3 +156,4 @@ Por favor saia do sistema e o rode novamente sem interrupções desta vez.''')
 except KeyboardInterrupt:
     print('''Erro 022: Codigo Interrompido.
 Por favor saia do sistema e o rode novamente sem interrupções desta vez.''')
+# Teste basico
