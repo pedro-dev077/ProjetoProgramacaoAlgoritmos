@@ -1,0 +1,11 @@
+NOME;RG;CPF;DATA NASCIMENTO;TELEFONE;CELULAR;UF;MUNICÍPIO;ENDEREÇO;BAIRRO;PROFISSÃO;TIPO;DEFICIENTE?;DEFICIÊNCIA;DOENÇA PRÉ-EXIST?;DESCRIÇÃO DOENÇA;RENDA BRUTA;DT INI CONTRATO;DT FIM CONTRATO;VALOR SOLICITADO;POSSUI EMP ATIVO?;VALOR EMP ATIVO
+João da Silva;123456789;987654321-00;01/01/1990;(11) 1234-5678;(11) 98765-4321;SP;São Paulo;Rua das Flores;Jardim das Rosas;Analista de RH;Registrado;S;Auditiva;N;;3000;30/04/2024;30/04/2026;10000;N;
+Maria Oliveira;987654321;123456789-00;15/03/1985;(21) 9876-5432;(21) 12345-6789;SP;São Paulo;Avenida Principal;Centro;Analista de sistemas;Registrado;N;;N;;6000;30/04/2024;30/04/2028;20000;N;
+José Santos;654321987;456789123-00;20/07/1978;(31) 4567-8901;(31) 87654-3210;SP;São Paulo;Travessa das Oliveiras;Vila Verde;Supervisor de telemarketing;Registrado;N;;N;;3200;30/04/2024;30/04/2025;50000;N;
+Carlos Eduardo;789456123; 654321987-00;10/05/1982; (11) 3456-7890; (11) 65432-1098; SP; São Paulo; Rua dos Pinheiros; Pinheiros; Engenheiro Civil;Registrado;N;;S;Cardiopatias; diabetes e hipertensão;6500;30/04/2024;30/04/2027;15000;S;8000
+Ana Carolina;987654123; 789456123-00;25/09/1995; (11) 2345-6789; (11) 76543-2109; SP; São Paulo; Avenida Paulista; Bela Vista; Arquiteta;Registrado;N;;N;;5000;30/04/2024;30/04/2027;18000;N;
+Pedro Henrique;654987321; 321654987-00;07/12/1976; (11) 8765-4321; (11) 54321-0987; SP; São Paulo; Rua da Consolação; Consolação; Médico;Registrado;N;;N;;12000;30/04/2024;30/04/2028;20000;N;
+Fernanda Santos;321654987; 987321654-00;02/04/1988; (11) 6543-2198; (11) 43219-8765; SP; São Paulo; Rua Augusta; Jardins; Advogada;Registrado;N;;N;;8000;30/04/2024;30/04/2027;17000;N;
+Ricardo Oliveira;456789321; 654987321-00;18/08/1980; (11) 9876-5432; (11) 87654-3210; SP; São Paulo; Rua Oscar Freire; Jardim Paulista;Doméstica;Autônomo;N;;N;;1500;30/04/2024;30/05/2025;6000;N;
+Juliana Lima;789321456; 456123789-00;29/11/1990; (11) 5432-1987; (11) 32198-7654; SP; São Paulo; Avenida Faria Lima; Itaim Bibi;Designer;Autônomo;N;;N;;2500;30/04/2024;30/04/2027;16000;N;
+Lucas Fernandes;987321456; 987654321-00;14/06/1983; (11) 2345-6789; (11) 76543-2109; SP; São Paulo; Rua Haddock Lobo; Cerqueira César; Professor;Registrado;N;;N;;5000;30/04/2024;30/04/2028;22000;N;
