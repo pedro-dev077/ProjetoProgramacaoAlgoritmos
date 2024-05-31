@@ -1,4 +1,4 @@
-# Ver. 1.4.3.2 -- {Em construção}
+# Ver. 1.4.3.3 -- {Em construção}
 
 # Bibliotecas
 
@@ -31,6 +31,8 @@ login_acesso = "usuario"
 senha_acesso = "senha"
 login_loop = False
 bloco_loop = False
+df = None
+df2 = None
 
 try:
     while not login_loop:
@@ -138,7 +140,8 @@ try:
                 if mensagem_erro:
                     print(mensagem_erro)
 
-                    enviar_email = input('Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                    enviar_email = input(
+                        'Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                     if enviar_email == "sim" or enviar_email == "s":
                         print('\nE-mail enviado.\n'
@@ -150,11 +153,11 @@ Tipo de erro: {type(e).__name__}
 Mensagem de erro: {e}
 
 Contexto do erro:
-- Funcionalidade acessada: Extrair dados do Serasa
+- Funcionalidade acessada: Carregar dados do Serasa
 - Ação realizada: Tentativa de carregar e ler o arquivo CSV
 - Nome do arquivo: {file_name}
 
-Por favor, verifique o erro e tome as medidaas necessárias para resolver o problema.
+Por favor, verifique o erro e tome as medidas necessárias para resolver o problema.
 """
 
                         msg.set_content(detailed_message)
@@ -168,7 +171,8 @@ Por favor, verifique o erro e tome as medidaas necessárias para resolver o prob
                         while enviar_email != "sim" and enviar_email != "não" and enviar_email != "s" and enviar_email != "n":
                             print('\nEntrada inválida. (Sim ou Não)\n')
 
-                            enviar_email = input('Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                            enviar_email = input(
+                                'Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                             if enviar_email == "sim" or enviar_email == "s":
                                 print('\nE-mail enviado\n'
@@ -181,17 +185,122 @@ Por favor, verifique o erro e tome as medidaas necessárias para resolver o prob
                                 print('\nE-mail não enviado.\n'
                                       'Retornando ao bloco inicial.\n')
             # Fim da funcionalidade 1 (um)
-
+            # Começo da funcionalidade 2 (dois)
             elif funcionalidade == 2:
                 print('\nOpção 2 acessada.\n'
                       '>Carregar propostas de crédito<\n'
-                      'Opção indisponível no momento.\n')
+                      'Selecione o arquivo da planilha que deseja extrair os dados.\n')
 
+                mensagem_erro2 = None
+                file_name2 = None
+
+                try:
+                    uploaded2 = files.upload()
+                    file_name2 = list(uploaded2.keys())[0]
+
+                    if not file_name2.endswith(".csv"):
+                        raise ValueError('\nApenas arquivos CSV são suportados.\n')
+
+                    try:
+                        df2 = pd.read_csv(io.BytesIO(uploaded2[file_name2]), delimiter=";", encoding="cp1252")
+
+                    except UnicodeDecodeError:
+                        raise ValueError('\nErro de encodificação.\n'
+                                         'Apenas arquivo CSV com a encodificação ANSI (Windows-1252) é suportado.\n')
+
+                    except ParserError as e2:
+                        raise ValueError('\nErro ao analisar os dados do arquivo.\n'
+                                         'Verifique se a formatação está correta.\n')
+
+                    print('\nOs dados da planilha selecionada foram armazenados internamente.\n')
+
+                    mostrar_dados2 = input('Ver dados armazenados? (Sim ou Não)\n').strip().lower()
+
+                    if mostrar_dados2 == "sim" or mostrar_dados2 == "s":
+                        print('\nDados extraídos:\n')
+                        display(df2)
+                        print('\nRetornando ao bloco inicial.\n')
+                    elif mostrar_dados2 == "não" or mostrar_dados2 == "n":
+                        print('\nRetornando ao bloco inicial.\n')
+                    else:
+                        while mostrar_dados2 != "sim" and mostrar_dados2 != "não" and mostrar_dados2 != "s" and mostrar_dados2 != "n":
+                            print('\nEntrada inválida. (Sim ou Não)\n')
+                            mostrar_dados2 = input('Ver dados armazenados ? (Sim ou Não)\n').strip().lower()
+
+                            if mostrar_dados2 == "sim" or mostrar_dados2 == "s":
+                                print('\nDados extraídos:\n')
+                                display(df2)
+                                print('\nRetornando ao bloco inicial.\n')
+                            elif mostrar_dados2 == "não" or mostrar_dados2 == "n":
+                                print('\nRetornando ao bloco inicial.\n')
+
+                except ValueError as ve2:
+                    mensagem_erro2 = f"\nErro: {ve2}\n"
+                    e2 = ve2
+
+                except Exception as ex2:
+                    mensagem_erro2 = f"\nErro inesperado: {ex2}\n"
+                    e2 = ex2
+
+                if mensagem_erro2:
+                    print(mensagem_erro2)
+
+                    enviar_email2 = input('Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+
+                    if enviar_email2 == "sim" or enviar_email2 == "s":
+                        print('\nE-mail enviado.\n'
+                              'Retornando ao bloco inicial.\n')
+
+                        detailed_message2 = f"""
+O usuário não conseguiu carregar a planilha devido ao seguinte erro:
+Tipo de erro: {type(e2).__name__}
+Mensagem de erro: {e2}
+
+Contexto do erro:
+- Funcionalidade acessada: Carregar propostas de crédito
+- Ação realizada: Tentativa de carregar e ler o arquivo CSV
+- Nome do arquivo: {file_name2}
+
+Por favor, verifique o erro e tome as medidass necessárias para resolver o problema.
+"""
+
+                        msg.set_content(detailed_message2)
+                        with (smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp):
+                            smtp.login(email, senha_do_email)
+                            smtp.send_message(msg)
+                    elif enviar_email2 == "não" or enviar_email2 == "n":
+                        print('\nE-mail não enviado.\n'
+                              'Retornando ao bloco inicial.\n')
+                    else:
+                        while enviar_email2 != "sim" and enviar_email2 != "não" and enviar_email2 != "s" and enviar_email2 != "n":
+                            print('\nEntrada inválida. (Sim ou Não)\n')
+
+                            enviar_email2 = input('Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+
+                            if enviar_email2 == "sim" or enviar_email2 == "s":
+                                print('\nE-mail enviado.\n'
+                                      'Retornando ao bloco inicial.\n')
+
+                                with (smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp):
+                                    smtp.login(email, senha_do_email)
+                                    smtp.send_message(msg)
+                            elif enviar_email2 == "não" or enviar_email2 == "n":
+                                print('\nE-mail não enviado.\n'
+                                      'Retornando ao bloco inicial.\n')
+            # Fim da funcionalidade 2 (dois)
+            # Começo da funcionalidade 3 (três)
             elif funcionalidade == 3:
                 print('\nOpção 3 acessada.\n'
-                      '>Analisar propostar de crédito<\n'
-                      'Opção indisponível no momento.\n')
-
+                      '>Analisar propostar de crédito<\n')
+                if df is not None:
+                    for index, row in df.iterrows():
+                        print("\nDados da linha", index + 1, ":")
+                        line = " | ".join([f"{column}: {value}" for column, value in row.items()])
+                        print(line)
+                        input("Pressione Enter para visualizar a próxima linha...")
+                else:
+                    print('\nNenhum dado foi carregado ainda. Por favor, carregue os dados na funcionalidade 1 primeiro.\n')
+            # Fim da funcionalidade 3 (três)
             elif funcionalidade == 4:
                 print('\nOpção 4 acessada.\n'
                       '>Gerar relatório de propostas aceitas<\n'
