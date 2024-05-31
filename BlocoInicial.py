@@ -1,10 +1,10 @@
-# Ver. 1.4.3.1 -- {Em construção}
+# Ver. 1.4.3.2 -- {Em construção}
 
 # Bibliotecas
 
 import pandas as pd
 import io
-import os
+# import os
 import smtplib
 from google.colab import files
 from email.message import EmailMessage
@@ -21,7 +21,7 @@ msg = EmailMessage()
 msg['Subject'] = 'E-mail automático, J.A Créditos.'
 msg['From'] = 'drlivesey60@gmail.com'
 msg['To'] = 'drlivesey60@gmail.com'
-msg.set_content("O usuário não conseguiu carregar a planilha")
+# msg.set_content("O usuário não conseguiu carregar a planilha")
 
 # Estrutura principal
 
@@ -82,6 +82,9 @@ try:
                       '>Carregar dados do Serasa<\n'
                       'Selecione o arquivo da planilha que deseja extrair os dados.\n')
 
+                mensagem_erro = None
+                file_name = None
+
                 try:
                     uploaded = files.upload()
                     file_name = list(uploaded.keys())[0]
@@ -122,9 +125,18 @@ try:
                             elif mostrar_dados == "não" or mostrar_dados == "n":
                                 print('\nRetornando ao bloco inicial.\n')
 
-                except Exception as a:
-                    print(f'\nExtração não realizada.\n'
-                          f'{a}')
+                except ValueError as ve:
+                    mensagem_erro = f"\nErro: {ve}\n"
+                    e = ve
+
+                except Exception as ex:
+                    mensagem_erro = f"\nErro inesperado: {ex}\n"
+                    e = ex
+                    # print(f'\nExtração não realizada.\n'
+                    #      f'{ex}')
+
+                if mensagem_erro:
+                    print(mensagem_erro)
 
                     enviar_email = input('Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
@@ -132,6 +144,20 @@ try:
                         print('\nE-mail enviado.\n'
                               'Retornando ao bloco inicial.\n')
 
+                        detailed_message = f"""
+O usuário não conseguiu carregar a planilha devido ao seguinte erro:
+Tipo de erro: {type(e).__name__}
+Mensagem de erro: {e}
+
+Contexto do erro:
+- Funcionalidade acessada: Extrair dados do Serasa
+- Ação realizada: Tentativa de carregar e ler o arquivo CSV
+- Nome do arquivo: {file_name}
+
+Por favor, verifique o erro e tome as medidaas necessárias para resolver o problema.
+"""
+
+                        msg.set_content(detailed_message)
                         with (smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp):
                             smtp.login(email, senha_do_email)
                             smtp.send_message(msg)
