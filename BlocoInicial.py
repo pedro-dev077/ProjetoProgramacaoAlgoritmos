@@ -9,6 +9,7 @@ import smtplib
 from google.colab import files
 from email.message import EmailMessage
 from pandas.errors import ParserError
+from IPython.display import display
 
 # Estrutura de email automático
 email = "drlivesey60@gmail.com"
@@ -245,7 +246,8 @@ Por favor, verifique o erro e tome as medidas necessárias para resolver o probl
                 if mensagem_erro2:
                     print(mensagem_erro2)
 
-                    enviar_email2 = input('Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                    enviar_email2 = input(
+                        'Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                     if enviar_email2 == "sim" or enviar_email2 == "s":
                         print('\nE-mail enviado.\n'
@@ -275,7 +277,8 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                         while enviar_email2 != "sim" and enviar_email2 != "não" and enviar_email2 != "s" and enviar_email2 != "n":
                             print('\nEntrada inválida. (Sim ou Não)\n')
 
-                            enviar_email2 = input('Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                            enviar_email2 = input(
+                                'Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                             if enviar_email2 == "sim" or enviar_email2 == "s":
                                 print('\nE-mail enviado.\n'
@@ -292,14 +295,55 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
             elif funcionalidade == 3:
                 print('\nOpção 3 acessada.\n'
                       '>Analisar propostar de crédito<\n')
-                if df is not None:
-                    for index, row in df.iterrows():
-                        print("\nDados da linha", index + 1, ":")
-                        line = " | ".join([f"{column}: {value}" for column, value in row.items()])
-                        print(line)
-                        input("Pressione Enter para visualizar a próxima linha...")
+                if df is None and df2 is None:
+                    print('\nNenhuma planilha carregada nas funcionalidades anteriores.\n'
+                          'Por favor, carregue os dados nas funcionalidades 1 e 2.\n')
+                elif df is None:
+                    print('\nNenhum dado de Serasa carregado ainda.\n'
+                          'Por favor, carregue os dados na funcionalidade 1 primeiro.\n')
+                elif df2 is None:
+                    print('\nNenhum dado de propostas de crédito carregado ainda.\n'
+                          'Por favor, carregue os dados na funcionalidade 2 primeiro.\n')
                 else:
-                    print('\nNenhum dado foi carregado ainda. Por favor, carregue os dados na funcionalidade 1 primeiro.\n')
+                    try:
+                        # Selecionar coluna "SCORE" do primeiro DataFrame
+                        scores = df['SCORE']
+
+                        # Concatenar a coluna "SCORE" com os dados do segundo DataFrame
+                        df_processado = pd.concat([df2, scores], axis=1)
+
+                        # Ajustar configuração para exibir todas as colunas
+                        pd.set_option('display.max_columns', None)
+
+                        # Adiciona a lógica de score e concatena no display
+                        df_processado['CLASSIF. SCORE'] = np.where(df_processado['SCORE'] < 500, 'Baixo', 'Alto')
+
+                        # Converter colunas de datas para datetime
+                        df_processado['DT INI CONTRATO'] = pd.to_datetime(df_processado['DT INI CONTRATO'],
+                                                                          dayfirst=True)
+                        df_processado['DT FIM CONTRATO'] = pd.to_datetime(df_processado['DT FIM CONTRATO'],
+                                                                          dayfirst=True)
+
+                        # Calcular o número de meses entre a data inicial e a data final do contrato
+                        df_processado['TEMPO A SER PAGO (MESES)'] = (df_processado['DT FIM CONTRATO'] - df_processado[
+                            'DT INI CONTRATO']).dt.days // 30
+
+                        # Adicionar coluna de valor das prestações
+                        df_processado['VALOR PRESTAÇÃO'] = round((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03, 2)
+
+                        # Exibir os dados linha por linha
+                        print("\nPropostas.")
+                        for index, row in df_processado.iterrows():
+                            print(f"\nDados da proposta número {index + 1}:")
+                            display(row.to_frame().T)
+                            input("Pressione Enter para visualizar a próxima proposta...")
+
+                    except KeyError:
+                        print(
+                            "\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa. Verifique se a coluna está correta e tente novamente.\n")
+                    except Exception as ex:
+                        print(f"\nErro inesperado: {ex}\n")
+
             # Fim da funcionalidade 3 (três)
             elif funcionalidade == 4:
                 print('\nOpção 4 acessada.\n'
