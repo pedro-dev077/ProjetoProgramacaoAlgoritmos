@@ -3,6 +3,7 @@
 # Bibliotecas
 
 import pandas as pd
+import numpy as np
 import io
 # import os
 import smtplib
@@ -10,6 +11,7 @@ from google.colab import files
 from email.message import EmailMessage
 from pandas.errors import ParserError
 from IPython.display import display
+from datetime import datetime
 
 # Estrutura de email automático
 email = "drlivesey60@gmail.com"
@@ -108,6 +110,9 @@ try:
 
                     print('\nOs dados da planilha selecionada foram armazenados internamente.\n')
 
+                    # Ajustar configuração para exibir todas as colunas
+                    pd.set_option('display.max_columns', None)
+
                     mostrar_dados = input('Ver dados armazenados? (Sim ou Não)\n').strip().lower()
 
                     if mostrar_dados == "sim" or mostrar_dados == "s":
@@ -119,7 +124,7 @@ try:
                     else:
                         while mostrar_dados != "sim" and mostrar_dados != "não" and mostrar_dados != "s" and mostrar_dados != "n":
                             print('\nEntrada inválida. (Sim ou Não)')
-                            mostrar_dados = input('Ver dados armazenados? (Sim ou Não)\n').strip().lower()
+                            mostrar_dados = input('\nVer dados armazenados? (Sim ou Não)\n').strip().lower()
 
                             if mostrar_dados == "sim" or mostrar_dados == "s":
                                 print('\nDados extraídos:\n')
@@ -215,6 +220,9 @@ Por favor, verifique o erro e tome as medidas necessárias para resolver o probl
 
                     print('\nOs dados da planilha selecionada foram armazenados internamente.\n')
 
+                    # Ajustar configuração para exibir todas as colunas
+                    pd.set_option('display.max_columns', None)
+
                     mostrar_dados2 = input('Ver dados armazenados? (Sim ou Não)\n').strip().lower()
 
                     if mostrar_dados2 == "sim" or mostrar_dados2 == "s":
@@ -294,7 +302,7 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
             # Começo da funcionalidade 3 (três)
             elif funcionalidade == 3:
                 print('\nOpção 3 acessada.\n'
-                      '>Analisar propostar de crédito<\n')
+                      '>Analisar propostas de crédito<\n')
                 if df is None and df2 is None:
                     print('\nNenhuma planilha carregada nas funcionalidades anteriores.\n'
                           'Por favor, carregue os dados nas funcionalidades 1 e 2.\n')
@@ -329,18 +337,124 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                             'DT INI CONTRATO']).dt.days // 30
 
                         # Adicionar coluna de valor das prestações
-                        df_processado['VALOR PRESTAÇÃO'] = round((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03, 2)
+                        df_processado['VALOR PRESTAÇÃO'] = round(
+                            (df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03, 2)
+
+                        # Calcular o valor total das prestações para cada linha
+                        df_processado['VALOR TOTAL PRESTAÇÕES'] = round(((df_processado['VALOR EMP ATIVO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03) + ((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03), 2)
 
                         # Exibir os dados linha por linha
-                        print("\nPropostas.")
                         for index, row in df_processado.iterrows():
+                            data_nascimento = datetime.strptime(row['DATA NASCIMENTO'], '%d/%m/%Y')
+                            valor_prestacao = (row['VALOR SOLICITADO'] / row['TEMPO A SER PAGO (MESES)']) * 1.03
+                            valor_prestacao_total = ((row['VALOR EMP ATIVO'] / row['TEMPO A SER PAGO (MESES)']) * 1.03) + valor_prestacao
+                            idade = (datetime.now() - data_nascimento).days // 365
+
                             print(f"\nDados da proposta número {index + 1}:")
                             display(row.to_frame().T)
-                            input("Pressione Enter para visualizar a próxima proposta...")
+
+                            proposta = input('\nAceitar ou Rejeitar a proposta? (Aceitar ou Rejeitar)\n').strip().lower()
+                            while proposta != "aceitar" and proposta != "rejeitar":
+                                print('\nEntrada inválida. (Aceitar ou Rejeitar)\n')
+                                proposta = input('\nAceitar ou Rejeitar a proposta? (Aceitar ou Rejeitar)\n').strip().lower()
+
+                            controle_entrada = True
+
+                            if proposta == "aceitar":
+
+                                # Proposta de risco
+                                if idade > 50 or row['DOENÇA PRÉ-EXIST?'] == "S":
+                                    print('\nProposta de risco.\n')
+                                    decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                    while decisao != "enviar":
+                                        print('\nEntrada inválida. (Enviar)\n')
+                                        decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                    if decisao == "enviar":
+                                        print('\nEnviado ao setor de análise de riscos.\n')
+
+                                # Score baixo + renda suficiente
+                                elif row['SCORE'] < 500 and valor_prestacao < row['RENDA BRUTA']:
+                                    print('\nProponente possuí o score classificado como baixo.\n')
+                                    decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                    while decisao != "rejeitar":
+                                        controle_entrada = False
+                                        print('\nEntrada inválida. (Rejeitar)\n')
+                                        decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                        if decisao == "rejeitar":
+                                            print('\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+                                    if decisao == "rejeitar" and controle_entrada:
+                                        print('\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+
+                                # Valor da prestação > 30% Renda + score suficiente
+                                elif valor_prestacao > row['RENDA BRUTA'] and row['SCORE'] >= 500:
+                                    print('\nO valor da prestação ultrapassa 30% da renda declarada.\n')
+                                    decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                    while decisao != "rejeitar":
+                                        controle_entrada = False
+                                        print('\nEntrada inválida. (Rejeitar)\n')
+                                        decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                        if decisao == "rejeitar":
+                                            print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+                                    if decisao == "rejeitar" and controle_entrada:
+                                        print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+
+                                # Valor das prestações > 30% Renda + score insuficiente
+                                elif valor_prestacao_total > row['RENDA BRUTA'] and row['SCORE'] < 500:
+                                    print('\nO valor total das prestações ultrapassa 30% da renda declarada e o score é classificado como baixo.\n')
+                                    decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                    while decisao != "rejeitar":
+                                        controle_entrada = False
+                                        print('\nEntrada inválida. (Rejeitar)\n')
+                                        decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                        if decisao == "rejeitar":
+                                            print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                    if decisao == "rejeitar" and controle_entrada:
+                                        print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+
+                                # Valor das prestações > 30% + score suficiente
+                                elif valor_prestacao_total > row['RENDA BRUTA'] and row['SCORE'] >= 500:
+                                    print('\nO valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                    decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                    while decisao != "rejeitar":
+                                        controle_entrada = False
+                                        print('\nEntrada inválida. (Rejeitar)\n')
+                                        decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                        if decisao == "rejeitar":
+                                            print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                    if decisao == "rejeitar" and controle_entrada:
+                                        print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+
+                                # Score baixo + renda insuficiente
+                                elif valor_prestacao > row['RENDA BRUTA'] and row['SCORE'] < 500:
+                                    print('\nO valor da prestação ultrapassa 30% da renda declarada e o score é classificado como baixo.\n')
+                                    decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                    while decisao != "rejeitar":
+                                        controle_entrada = False
+                                        print('\nEntrada inválida. (Rejeitar)\n')
+                                        decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
+                                        if decisao == "rejeitar":
+                                            print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                    if decisao == "rejeitar" and controle_entrada:
+                                        print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+
+                                else:
+                                    print('\nProposta aceita.\n')
+
+                            elif proposta == "rejeitar":
+                                if idade > 50 or row['DOENÇA PRÉ-EXIST?'] == "S":
+                                    print('\nProposta de risco.\n')
+                                    decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                    while decisao != "enviar":
+                                        print('\nEntrada inválida. (Enviar)\n')
+                                        decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                        if decisao == "enviar":
+                                            print('\nEnviado ao setor de análise de riscos.\n')
+                                else:
+                                    print('\nProposta rejeitada.\n')
 
                     except KeyError:
-                        print(
-                            "\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa. Verifique se a coluna está correta e tente novamente.\n")
+                        print("\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa.\n"
+                              "Verifique se a coluna está correta e tente novamente.\n")
                     except Exception as ex:
                         print(f"\nErro inesperado: {ex}\n")
 
