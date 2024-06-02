@@ -452,6 +452,20 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                 else:
                                     print('\nProposta rejeitada.\n')
 
+                            while True:
+                                continuar = input('\nDeseja continuar analisando as próximas propostas? (Sim ou Não)\n').strip().lower()
+                                if continuar == "não" or continuar == "n":
+                                    print('\nRetornando ao bloco inicial.\n')
+                                    break
+                                elif continuar == "sim" or continuar == "s":
+                                    print('\nProssiga com a análise das propostas.\n')
+                                    break
+                                else:
+                                    print('\nEntrada inválida. (Sim ou Não)\n')
+
+                            if continuar == "não" or continuar == "n":
+                                break
+
                     except KeyError:
                         print("\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa.\n"
                               "Verifique se a coluna está correta e tente novamente.\n")
