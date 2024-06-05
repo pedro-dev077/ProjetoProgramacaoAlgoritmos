@@ -1,41 +1,94 @@
-# Ver. 1.4.3.3 -- {Em construção}
+# Ver. 1.4.3.9 -- {Em construção}
 
 # Bibliotecas
 
 import pandas as pd
 import numpy as np
 import io
-# import os
+import os
 import smtplib
 from google.colab import files
 from email.message import EmailMessage
 from pandas.errors import ParserError
 from IPython.display import display
 from datetime import datetime
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 # Estrutura de email automático
 email = "drlivesey60@gmail.com"
 with open('asdad.txt') as f:
     senha = f.readlines()
-    f.close()
 senha_do_email = senha[0]
 # Mensagem do email
 msg = EmailMessage()
 msg['Subject'] = 'E-mail automático, J.A Créditos.'
 msg['From'] = 'drlivesey60@gmail.com'
 msg['To'] = 'drlivesey60@gmail.com'
-# msg.set_content("O usuário não conseguiu carregar a planilha")
+
+
+def enviar_email(destinatario, assunto, mensagem):
+    try:
+        print("Configurando mensagem de e-mail...")
+        # Configurar mensagem de e-mail
+        msg = MIMEMultipart()
+        msg['From'] = email
+        msg['To'] = destinatario
+        msg['Subject'] = assunto
+
+        # Adicionando corpo da mensagem
+        msg.attach(MIMEText(mensagem, 'plain'))
+
+        print("Conectando ao servidor SMTP...")
+        # Autenticar e enviar e-mail
+        smtp_server = "smtp.gmail.com"
+        smtp_port = 587  # Porta para TLS
+        server = smtplib.SMTP(smtp_server, smtp_port)
+        server.starttls()  # Iniciar conexão TLS
+        print("Fazendo login no servidor SMTP...")
+        server.login(email, senha_do_email)
+
+        print("Enviando mensagem de e-mail...")
+        server.sendmail(email, destinatario, msg.as_string())
+        server.quit()
+
+        print("E-mail enviado com sucesso!")
+
+    except Exception as ex4:
+        print(f"Erro ao enviar e-mail: {ex4}")
+
+
+# Função para salvar o DataFrame em um arquivo
+def salvar_estado(df, nome_arquivo):
+    try:
+        df.to_csv(nome_arquivo, index=False)
+        print("Estado do DataFrame salvo com sucesso.")
+    except Exception as erro:
+        print(f"Erro ao salvar estado do DataFrame: {e}")
+
+
+# Função para carregar o DataFrame de um arquivo
+def carregar_estado(nome_arquivo):
+    try:
+        df = pd.read_csv(nome_arquivo)
+        print("Estado do DataFrame carregado com sucesso.")
+        return df
+    except FileNotFoundError:
+        print("Arquivo de estado não encontrado. Iniciando com DataFrame vazio.")
+        return None
+
 
 # Estrutura principal
 
-# Váriaveis
 
+# Váriaveis
 login_acesso = "usuario"
 senha_acesso = "senha"
 login_loop = False
 bloco_loop = False
 df = None
 df2 = None
+df_processado = None
 
 try:
     while not login_loop:
@@ -93,6 +146,7 @@ try:
                 try:
                     uploaded = files.upload()
                     file_name = list(uploaded.keys())[0]
+                    file_content = uploaded[file_name]
 
                     if not file_name.endswith(".csv"):
                         raise ValueError('\nApenas arquivos CSV são suportados.\n')
@@ -140,8 +194,6 @@ try:
                 except Exception as ex:
                     mensagem_erro = f"\nErro inesperado: {ex}\n"
                     e = ex
-                    # print(f'\nExtração não realizada.\n'
-                    #      f'{ex}')
 
                 if mensagem_erro:
                     print(mensagem_erro)
@@ -184,6 +236,20 @@ Por favor, verifique o erro e tome as medidas necessárias para resolver o probl
                                 print('\nE-mail enviado\n'
                                       'Retornando ao bloco inicial.\n')
 
+                                detailed_message = f"""
+O usuário não conseguiu carregar a planilha devido ao seguinte erro:
+Tipo de erro: {type(e).__name__}
+Mensagem de erro: {e}
+
+Contexto do erro:
+- Funcionalidade acessada: Carregar dados do Serasa
+- Ação realizada: Tentativa de carregar e ler o arquivo CSV
+- Nome do arquivo: {file_name}
+
+Por favor, verifique o erro e tome as medidas necessárias para resolver o problema.
+"""
+
+                                msg.set_content(detailed_message)
                                 with (smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp):
                                     smtp.login(email, senha_do_email)
                                     smtp.send_message(msg)
@@ -254,8 +320,7 @@ Por favor, verifique o erro e tome as medidas necessárias para resolver o probl
                 if mensagem_erro2:
                     print(mensagem_erro2)
 
-                    enviar_email2 = input(
-                        'Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                    enviar_email2 = input('Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                     if enviar_email2 == "sim" or enviar_email2 == "s":
                         print('\nE-mail enviado.\n'
@@ -285,13 +350,26 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                         while enviar_email2 != "sim" and enviar_email2 != "não" and enviar_email2 != "s" and enviar_email2 != "n":
                             print('\nEntrada inválida. (Sim ou Não)\n')
 
-                            enviar_email2 = input(
-                                'Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                            enviar_email2 = input('Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                             if enviar_email2 == "sim" or enviar_email2 == "s":
                                 print('\nE-mail enviado.\n'
                                       'Retornando ao bloco inicial.\n')
 
+                                detailed_message2 = f"""
+O usuário não conseguiu carregar a planilha devido ao seguinte erro:
+Tipo de erro: {type(e2).__name__}
+Mensagem de erro: {e2}
+
+Contexto do erro:
+- Funcionalidade acessada: Carregar propostas de crédito
+- Ação realizada: Tentativa de carregar e ler o arquivo CSV
+- Nome do arquivo: {file_name2}
+
+Por favor, verifique o erro e tome as medidass necessárias para resolver o problema.
+"""
+
+                                msg.set_content(detailed_message2)
                                 with (smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp):
                                     smtp.login(email, senha_do_email)
                                     smtp.send_message(msg)
@@ -301,56 +379,83 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
             # Fim da funcionalidade 2 (dois)
             # Começo da funcionalidade 3 (três)
             elif funcionalidade == 3:
+                # Verificar se existe um estado salvo do DataFrame
+                nome_arquivo = "estado_df_processado.csv"
+                df_processado = carregar_estado(nome_arquivo)
+
                 print('\nOpção 3 acessada.\n'
                       '>Analisar propostas de crédito<\n')
-                if df is None and df2 is None:
-                    print('\nNenhuma planilha carregada nas funcionalidades anteriores.\n'
-                          'Por favor, carregue os dados nas funcionalidades 1 e 2.\n')
-                elif df is None:
-                    print('\nNenhum dado de Serasa carregado ainda.\n'
-                          'Por favor, carregue os dados na funcionalidade 1 primeiro.\n')
-                elif df2 is None:
-                    print('\nNenhum dado de propostas de crédito carregado ainda.\n'
-                          'Por favor, carregue os dados na funcionalidade 2 primeiro.\n')
-                else:
+
+                if df_processado is not None and df_processado.empty:
+                    print('\nNão há mais propostas para analisar.\n')
+                    decisao = input('\nDeseja utilizar novamente a funcionalidade? (Sim ou Não)\n').strip().lower()
+                    while decisao != "sim" and decisao != "s" and decisao != "não" and decisao != "n":
+                        print('\nEntrada inválida. (Sim ou Não)\n')
+                        decisao = input('\nDeseja utilizar novamente a funcionalidade? (Sim ou Não)\n').strip().lower()
+                    if decisao == "sim" or decisao == "s":
+                        os.remove(nome_arquivo)
+                        df_processado = None
+                    elif decisao == "não" or decisao == "n":
+                        print('\nRetornando ao bloco inicial.\n')
+
+                if df_processado is None:
+
+                    if df is None and df2 is None:
+                        print('\nNenhuma planilha carregada nas funcionalidades anteriores.\n'
+                              'Por favor, carregue os dados nas funcionalidades 1 e 2.\n')
+                    elif df is None:
+                        print('\nNenhum dado de Serasa carregado ainda.\n'
+                              'Por favor, carregue os dados na funcionalidade 1 primeiro.\n')
+                    elif df2 is None:
+                        print('\nNenhum dado de propostas de crédito carregado ainda.\n'
+                              'Por favor, carregue os dados na funcionalidade 2 primeiro.\n')
+                    else:
+                        try:
+                            # Selecionar coluna "SCORE" do primeiro DataFrame
+                            scores = df['SCORE']
+
+                            # Concatenar a coluna "SCORE" com os dados do segundo DataFrame
+                            df_processado = pd.concat([df2, scores], axis=1)
+
+                            # Ajustar configuração para exibir todas as colunas
+                            pd.set_option('display.max_columns', None)
+
+                            # Adiciona a lógica de score e concatena no display
+                            df_processado['CLASSIF. SCORE'] = np.where(df_processado['SCORE'] < 500, 'Baixo', 'Alto')
+
+                            # Converter colunas de datas para datetime
+                            df_processado['DT INI CONTRATO'] = pd.to_datetime(df_processado['DT INI CONTRATO'], dayfirst=True)
+                            df_processado['DT FIM CONTRATO'] = pd.to_datetime(df_processado['DT FIM CONTRATO'], dayfirst=True)
+
+                            # Calcular o número de meses entre a data inicial e a data final do contrato
+                            df_processado['TEMPO A SER PAGO (MESES)'] = (df_processado['DT FIM CONTRATO'] - df_processado['DT INI CONTRATO']).dt.days // 30
+
+                            # Adicionar coluna de valor das prestações
+                            df_processado['VALOR PRESTAÇÃO'] = round((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03, 2)
+
+                            # Calcular o valor total das prestações para cada linha
+                            df_processado['VALOR TOTAL PRESTAÇÕES'] = round(((df_processado['VALOR EMP ATIVO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03) + ((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03), 2)
+
+                        except KeyError:
+                            print("\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa.\n"
+                                  "Verifique se a coluna está correta e tente novamente.\n")
+                        except Exception as ex3:
+                            print(f"\nErro inesperado: {ex3}\n")
+
+                if df_processado is not None and not df_processado.empty:
                     try:
-                        # Selecionar coluna "SCORE" do primeiro DataFrame
-                        scores = df['SCORE']
-
-                        # Concatenar a coluna "SCORE" com os dados do segundo DataFrame
-                        df_processado = pd.concat([df2, scores], axis=1)
-
-                        # Ajustar configuração para exibir todas as colunas
-                        pd.set_option('display.max_columns', None)
-
-                        # Adiciona a lógica de score e concatena no display
-                        df_processado['CLASSIF. SCORE'] = np.where(df_processado['SCORE'] < 500, 'Baixo', 'Alto')
-
-                        # Converter colunas de datas para datetime
-                        df_processado['DT INI CONTRATO'] = pd.to_datetime(df_processado['DT INI CONTRATO'],
-                                                                          dayfirst=True)
-                        df_processado['DT FIM CONTRATO'] = pd.to_datetime(df_processado['DT FIM CONTRATO'],
-                                                                          dayfirst=True)
-
-                        # Calcular o número de meses entre a data inicial e a data final do contrato
-                        df_processado['TEMPO A SER PAGO (MESES)'] = (df_processado['DT FIM CONTRATO'] - df_processado[
-                            'DT INI CONTRATO']).dt.days // 30
-
-                        # Adicionar coluna de valor das prestações
-                        df_processado['VALOR PRESTAÇÃO'] = round(
-                            (df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03, 2)
-
-                        # Calcular o valor total das prestações para cada linha
-                        df_processado['VALOR TOTAL PRESTAÇÕES'] = round(((df_processado['VALOR EMP ATIVO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03) + ((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03), 2)
-
                         # Exibir os dados linha por linha
-                        for index, row in df_processado.iterrows():
+                        while not df_processado.empty:
+                            index, row = df_processado.iterrows().__next__()
                             data_nascimento = datetime.strptime(row['DATA NASCIMENTO'], '%d/%m/%Y')
                             valor_prestacao = (row['VALOR SOLICITADO'] / row['TEMPO A SER PAGO (MESES)']) * 1.03
                             valor_prestacao_total = ((row['VALOR EMP ATIVO'] / row['TEMPO A SER PAGO (MESES)']) * 1.03) + valor_prestacao
                             idade = (datetime.now() - data_nascimento).days // 365
 
-                            print(f"\nDados da proposta número {index + 1}:")
+                            # Captura os dados da proposta em uma string formatada
+                            dados_proposta_str = "\n".join([f"{coluna}: {valor}" for coluna, valor in row.items()])
+
+                            print('\nDados da proposta:\n')
                             display(row.to_frame().T)
 
                             proposta = input('\nAceitar ou Rejeitar a proposta? (Aceitar ou Rejeitar)\n').strip().lower()
@@ -372,6 +477,18 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                     if decisao == "enviar":
                                         print('\nEnviado ao setor de análise de riscos.\n')
 
+                                        # Enviar e-mail para o setor de análise de riscos
+                                        destinatario = "drlivesey60@gmail.com"
+                                        assunto = "Proposta de Crédito Enviada para Análise de Riscos"
+                                        mensagem = f"""
+                                            A proposta de crédito foi enviada para análise de riscos. Seguem os detalhes:
+
+                                            {dados_proposta_str} 
+
+                                            Por favor, analise a proposta cuidadosamente.
+                                            """
+                                        enviar_email(destinatario, assunto, mensagem)
+
                                 # Score baixo + renda suficiente
                                 elif row['SCORE'] < 500 and valor_prestacao < row['RENDA BRUTA']:
                                     print('\nProponente possuí o score classificado como baixo.\n')
@@ -382,8 +499,12 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
                                             print('\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+                                            df_processado.drop(index, inplace=True)
+                                            salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
                                         print('\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+                                        df_processado.drop(index, inplace=True)
+                                        salvar_estado(df_processado, nome_arquivo)
 
                                 # Valor da prestação > 30% Renda + score suficiente
                                 elif valor_prestacao > row['RENDA BRUTA'] and row['SCORE'] >= 500:
@@ -395,8 +516,12 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
                                             print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+                                            df_processado.drop(index, inplace=True)
+                                            salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
                                         print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+                                        df_processado.drop(index, inplace=True)
+                                        salvar_estado(df_processado, nome_arquivo)
 
                                 # Valor das prestações > 30% Renda + score insuficiente
                                 elif valor_prestacao_total > row['RENDA BRUTA'] and row['SCORE'] < 500:
@@ -408,8 +533,12 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
                                             print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                            df_processado.drop(index, inplace=True)
+                                            salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
                                         print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                        df_processado.drop(index, inplace=True)
+                                        salvar_estado(df_processado, nome_arquivo)
 
                                 # Valor das prestações > 30% + score suficiente
                                 elif valor_prestacao_total > row['RENDA BRUTA'] and row['SCORE'] >= 500:
@@ -421,8 +550,12 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
                                             print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                            df_processado.drop(index, inplace=True)
+                                            salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
                                         print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                        df_processado.drop(index, inplace=True)
+                                        salvar_estado(df_processado, nome_arquivo)
 
                                 # Score baixo + renda insuficiente
                                 elif valor_prestacao > row['RENDA BRUTA'] and row['SCORE'] < 500:
@@ -434,11 +567,17 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
                                             print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                            df_processado.drop(index, inplace=True)
+                                            salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
                                         print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                        df_processado.drop(index, inplace=True)
+                                        salvar_estado(df_processado, nome_arquivo)
 
                                 else:
                                     print('\nProposta aceita.\n')
+                                    df_processado.drop(index, inplace=True)
+                                    salvar_estado(df_processado, nome_arquivo)
 
                             elif proposta == "rejeitar":
                                 if idade > 50 or row['DOENÇA PRÉ-EXIST?'] == "S":
@@ -449,8 +588,20 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
                                         if decisao == "enviar":
                                             print('\nEnviado ao setor de análise de riscos.\n')
+                                            df_processado.drop(index, inplace=True)
+                                            salvar_estado(df_processado, nome_arquivo)
+                                    if decisao == "enviar":
+                                        print('\nEnviado ao setor de análise de riscos.\n')
+                                        df_processado.drop(index, inplace=True)
+                                        salvar_estado(df_processado, nome_arquivo)
                                 else:
                                     print('\nProposta rejeitada.\n')
+                                    df_processado.drop(index, inplace=True)
+                                    salvar_estado(df_processado, nome_arquivo)
+
+                            if df_processado.empty:
+                                print('\nTodas as propostas foram analisadas.\n')
+                                break
 
                             while True:
                                 continuar = input('\nDeseja continuar analisando as próximas propostas? (Sim ou Não)\n').strip().lower()
@@ -462,10 +613,11 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                     break
                                 else:
                                     print('\nEntrada inválida. (Sim ou Não)\n')
-
                             if continuar == "não" or continuar == "n":
                                 break
 
+                    except StopIteration:
+                        print('\nTodas as propostas foram analisadas.\n')
                     except KeyError:
                         print("\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa.\n"
                               "Verifique se a coluna está correta e tente novamente.\n")
