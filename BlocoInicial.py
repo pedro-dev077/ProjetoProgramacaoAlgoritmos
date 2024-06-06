@@ -29,7 +29,7 @@ msg['To'] = 'drlivesey60@gmail.com'
 
 def enviar_email(destinatario, assunto, mensagem):
     try:
-        print("Configurando mensagem de e-mail...")
+        # print("Configurando mensagem de e-mail...")
         # Configurar mensagem de e-mail
         msg = MIMEMultipart()
         msg['From'] = email
@@ -39,20 +39,20 @@ def enviar_email(destinatario, assunto, mensagem):
         # Adicionando corpo da mensagem
         msg.attach(MIMEText(mensagem, 'plain'))
 
-        print("Conectando ao servidor SMTP...")
+        # print("Conectando ao servidor SMTP...")
         # Autenticar e enviar e-mail
         smtp_server = "smtp.gmail.com"
         smtp_port = 587  # Porta para TLS
         server = smtplib.SMTP(smtp_server, smtp_port)
         server.starttls()  # Iniciar conexão TLS
-        print("Fazendo login no servidor SMTP...")
+        # print("Fazendo login no servidor SMTP...")
         server.login(email, senha_do_email)
 
-        print("Enviando mensagem de e-mail...")
+        # print("Enviando mensagem de e-mail...")
         server.sendmail(email, destinatario, msg.as_string())
         server.quit()
 
-        print("E-mail enviado com sucesso!")
+        # print("E-mail enviado com sucesso!")
 
     except Exception as ex4:
         print(f"Erro ao enviar e-mail: {ex4}")
@@ -62,7 +62,7 @@ def enviar_email(destinatario, assunto, mensagem):
 def salvar_estado(df, nome_arquivo):
     try:
         df.to_csv(nome_arquivo, index=False)
-        print("Estado do DataFrame salvo com sucesso.")
+        # print("Estado do DataFrame salvo com sucesso.")
     except Exception as erro:
         print(f"Erro ao salvar estado do DataFrame: {e}")
 
@@ -71,7 +71,7 @@ def salvar_estado(df, nome_arquivo):
 def carregar_estado(nome_arquivo):
     try:
         df = pd.read_csv(nome_arquivo)
-        print("Estado do DataFrame carregado com sucesso.")
+        # print("Estado do DataFrame carregado com sucesso.")
         return df
     except FileNotFoundError:
         print("Arquivo de estado não encontrado. Iniciando com DataFrame vazio.")
@@ -320,7 +320,8 @@ Por favor, verifique o erro e tome as medidas necessárias para resolver o probl
                 if mensagem_erro2:
                     print(mensagem_erro2)
 
-                    enviar_email2 = input('Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                    enviar_email2 = input(
+                        'Deseja enviar um e-mail (automático) ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                     if enviar_email2 == "sim" or enviar_email2 == "s":
                         print('\nE-mail enviado.\n'
@@ -350,7 +351,8 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                         while enviar_email2 != "sim" and enviar_email2 != "não" and enviar_email2 != "s" and enviar_email2 != "n":
                             print('\nEntrada inválida. (Sim ou Não)\n')
 
-                            enviar_email2 = input('Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
+                            enviar_email2 = input(
+                                'Deseja enviar um e-mail ao setor de análise de dados? (Sim ou Não)\n').strip().lower()
 
                             if enviar_email2 == "sim" or enviar_email2 == "s":
                                 print('\nE-mail enviado.\n'
@@ -424,21 +426,33 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                             df_processado['CLASSIF. SCORE'] = np.where(df_processado['SCORE'] < 500, 'Baixo', 'Alto')
 
                             # Converter colunas de datas para datetime
-                            df_processado['DT INI CONTRATO'] = pd.to_datetime(df_processado['DT INI CONTRATO'], dayfirst=True)
-                            df_processado['DT FIM CONTRATO'] = pd.to_datetime(df_processado['DT FIM CONTRATO'], dayfirst=True)
+                            df_processado['DT INI CONTRATO'] = pd.to_datetime(df_processado['DT INI CONTRATO'],
+                                                                              dayfirst=True)
+                            df_processado['DT FIM CONTRATO'] = pd.to_datetime(df_processado['DT FIM CONTRATO'],
+                                                                              dayfirst=True)
 
                             # Calcular o número de meses entre a data inicial e a data final do contrato
-                            df_processado['TEMPO A SER PAGO (MESES)'] = (df_processado['DT FIM CONTRATO'] - df_processado['DT INI CONTRATO']).dt.days // 30
+                            df_processado['TEMPO A SER PAGO (MESES)'] = (df_processado['DT FIM CONTRATO'] -
+                                                                         df_processado['DT INI CONTRATO']).dt.days // 30
 
                             # Adicionar coluna de valor das prestações
-                            df_processado['VALOR PRESTAÇÃO'] = round((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03, 2)
+                            df_processado['VALOR PRESTAÇÃO'] = round(
+                                (df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03,
+                                2)
 
                             # Calcular o valor total das prestações para cada linha
-                            df_processado['VALOR TOTAL PRESTAÇÕES'] = round(((df_processado['VALOR EMP ATIVO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03) + ((df_processado['VALOR SOLICITADO'] / df_processado['TEMPO A SER PAGO (MESES)']) * 1.03), 2)
+                            df_processado['VALOR TOTAL PRESTAÇÕES'] = round(((df_processado['VALOR EMP ATIVO'] /
+                                                                              df_processado[
+                                                                                  'TEMPO A SER PAGO (MESES)']) * 1.03) + (
+                                                                                        (df_processado[
+                                                                                             'VALOR SOLICITADO'] /
+                                                                                         df_processado[
+                                                                                             'TEMPO A SER PAGO (MESES)']) * 1.03),
+                                                                            2)
 
                         except KeyError:
-                            print("\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa.\n"
-                                  "Verifique se a coluna está correta e tente novamente.\n")
+                            print("\nErro: A(s) planilhas carregadas não possuem as colunas necessárias para processamento de análises.\n"
+                            "Verifique se a(s) planilhas estão corretas e tente novamente.\n")
                         except Exception as ex3:
                             print(f"\nErro inesperado: {ex3}\n")
 
@@ -449,7 +463,8 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                             index, row = df_processado.iterrows().__next__()
                             data_nascimento = datetime.strptime(row['DATA NASCIMENTO'], '%d/%m/%Y')
                             valor_prestacao = (row['VALOR SOLICITADO'] / row['TEMPO A SER PAGO (MESES)']) * 1.03
-                            valor_prestacao_total = ((row['VALOR EMP ATIVO'] / row['TEMPO A SER PAGO (MESES)']) * 1.03) + valor_prestacao
+                            valor_prestacao_total = ((row['VALOR EMP ATIVO'] / row[
+                                'TEMPO A SER PAGO (MESES)']) * 1.03) + valor_prestacao
                             idade = (datetime.now() - data_nascimento).days // 365
 
                             # Captura os dados da proposta em uma string formatada
@@ -458,10 +473,12 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                             print('\nDados da proposta:\n')
                             display(row.to_frame().T)
 
-                            proposta = input('\nAceitar ou Rejeitar a proposta? (Aceitar ou Rejeitar)\n').strip().lower()
+                            proposta = input(
+                                '\nAceitar ou Rejeitar a proposta? (Aceitar ou Rejeitar)\n').strip().lower()
                             while proposta != "aceitar" and proposta != "rejeitar":
                                 print('\nEntrada inválida. (Aceitar ou Rejeitar)\n')
-                                proposta = input('\nAceitar ou Rejeitar a proposta? (Aceitar ou Rejeitar)\n').strip().lower()
+                                proposta = input(
+                                    '\nAceitar ou Rejeitar a proposta? (Aceitar ou Rejeitar)\n').strip().lower()
 
                             controle_entrada = True
 
@@ -470,24 +487,27 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                 # Proposta de risco
                                 if idade > 50 or row['DOENÇA PRÉ-EXIST?'] == "S":
                                     print('\nProposta de risco.\n')
-                                    decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                    decisao = input(
+                                        '\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
                                     while decisao != "enviar":
                                         print('\nEntrada inválida. (Enviar)\n')
-                                        decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                        decisao = input(
+                                            '\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
                                     if decisao == "enviar":
                                         print('\nEnviado ao setor de análise de riscos.\n')
-
                                         # Enviar e-mail para o setor de análise de riscos
                                         destinatario = "drlivesey60@gmail.com"
                                         assunto = "Proposta de Crédito Enviada para Análise de Riscos"
                                         mensagem = f"""
-                                            A proposta de crédito foi enviada para análise de riscos. Seguem os detalhes:
+A proposta de crédito foi enviada para análise de riscos. Seguem os detalhes:
 
-                                            {dados_proposta_str} 
+{dados_proposta_str} 
 
-                                            Por favor, analise a proposta cuidadosamente.
-                                            """
+Por favor, analise a proposta cuidadosamente.
+"""
                                         enviar_email(destinatario, assunto, mensagem)
+                                        df_processado.drop(index, inplace=True)
+                                        salvar_estado(df_processado, nome_arquivo)
 
                                 # Score baixo + renda suficiente
                                 elif row['SCORE'] < 500 and valor_prestacao < row['RENDA BRUTA']:
@@ -498,11 +518,37 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         print('\nEntrada inválida. (Rejeitar)\n')
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
-                                            print('\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+                                            print(
+                                                '\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+                                            # Enviar e-mail o corretor
+                                            destinatario = "drlivesey60@gmail.com"
+                                            assunto = "Proposta de Crédito rejeitada."
+                                            mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): Proponente possuí o score classificado como baixo.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                            enviar_email(destinatario, assunto, mensagem)
                                             df_processado.drop(index, inplace=True)
                                             salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
-                                        print('\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+                                        print(
+                                            '\nProposta rejeitada: Proponente possuí o score classificado como baixo.\n')
+                                        # Enviar e-mail o corretor
+                                        destinatario = "drlivesey60@gmail.com"
+                                        assunto = "Proposta de Crédito rejeitada."
+                                        mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): Proponente possuí o score classificado como baixo.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                        enviar_email(destinatario, assunto, mensagem)
                                         df_processado.drop(index, inplace=True)
                                         salvar_estado(df_processado, nome_arquivo)
 
@@ -515,28 +561,81 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         print('\nEntrada inválida. (Rejeitar)\n')
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
-                                            print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+                                            print(
+                                                '\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+                                            # Enviar e-mail o corretor
+                                            destinatario = "drlivesey60@gmail.com"
+                                            assunto = "Proposta de Crédito rejeitada."
+                                            mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): Valor da prestação ultrapassa 30% da renda declarada.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                            enviar_email(destinatario, assunto, mensagem)
                                             df_processado.drop(index, inplace=True)
                                             salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
-                                        print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+                                        print(
+                                            '\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada.\n')
+                                        # Enviar e-mail o corretor
+                                        destinatario = "drlivesey60@gmail.com"
+                                        assunto = "Proposta de Crédito rejeitada."
+                                        mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): Valor da prestação ultrapassa 30% da renda declarada.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                        enviar_email(destinatario, assunto, mensagem)
                                         df_processado.drop(index, inplace=True)
                                         salvar_estado(df_processado, nome_arquivo)
 
                                 # Valor das prestações > 30% Renda + score insuficiente
                                 elif valor_prestacao_total > row['RENDA BRUTA'] and row['SCORE'] < 500:
-                                    print('\nO valor total das prestações ultrapassa 30% da renda declarada e o score é classificado como baixo.\n')
+                                    print(
+                                        '\nO valor total das prestações ultrapassa 30% da renda declarada e o score é classificado como baixo.\n')
                                     decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                     while decisao != "rejeitar":
                                         controle_entrada = False
                                         print('\nEntrada inválida. (Rejeitar)\n')
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
-                                            print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                            print(
+                                                '\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; score classificado como baixo.\n')
+                                            # Enviar e-mail o corretor
+                                            destinatario = "drlivesey60@gmail.com"
+                                            assunto = "Proposta de Crédito rejeitada."
+                                            mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): O valor total das prestações ultrapassa 30% da renda declarada; score classificado como baixo.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                            enviar_email(destinatario, assunto, mensagem)
                                             df_processado.drop(index, inplace=True)
                                             salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
-                                        print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                        print(
+                                            '\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada; score classificado como baixo.\n')
+                                        # Enviar e-mail o corretor
+                                        destinatario = "drlivesey60@gmail.com"
+                                        assunto = "Proposta de Crédito rejeitada."
+                                        mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): O valor total das prestações ultrapassa 30% da renda declarada; score classificado como baixo.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                        enviar_email(destinatario, assunto, mensagem)
                                         df_processado.drop(index, inplace=True)
                                         salvar_estado(df_processado, nome_arquivo)
 
@@ -549,53 +648,166 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                         print('\nEntrada inválida. (Rejeitar)\n')
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
-                                            print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                            print(
+                                                '\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                            # Enviar e-mail o corretor
+                                            destinatario = "drlivesey60@gmail.com"
+                                            assunto = "Proposta de Crédito rejeitada."
+                                            mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): O valor total das prestações ultrapassa 30% da renda declarada.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                            enviar_email(destinatario, assunto, mensagem)
                                             df_processado.drop(index, inplace=True)
                                             salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
-                                        print('\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                        print(
+                                            '\nProposta rejeitada: O valor total das prestações ultrapassa 30% da renda declarada.\n')
+                                        # Enviar e-mail o corretor
+                                        destinatario = "drlivesey60@gmail.com"
+                                        assunto = "Proposta de Crédito rejeitada."
+                                        mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): O valor total das prestações ultrapassa 30% da renda declarada.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                        enviar_email(destinatario, assunto, mensagem)
                                         df_processado.drop(index, inplace=True)
                                         salvar_estado(df_processado, nome_arquivo)
 
                                 # Score baixo + renda insuficiente
                                 elif valor_prestacao > row['RENDA BRUTA'] and row['SCORE'] < 500:
-                                    print('\nO valor da prestação ultrapassa 30% da renda declarada e o score é classificado como baixo.\n')
+                                    print(
+                                        '\nO valor da prestação ultrapassa 30% da renda declarada e o score é classificado como baixo.\n')
                                     decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                     while decisao != "rejeitar":
                                         controle_entrada = False
                                         print('\nEntrada inválida. (Rejeitar)\n')
                                         decisao = input('\nRejeitar a proposta? (Rejeitar)\n').strip().lower()
                                         if decisao == "rejeitar":
-                                            print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                            print(
+                                                '\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; score classificado como baixo.\n')
+                                            # Enviar e-mail o corretor
+                                            destinatario = "drlivesey60@gmail.com"
+                                            assunto = "Proposta de Crédito rejeitada."
+                                            mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): Valor da prestação ultrapassa 30% da renda declarada; score classificado como baixo.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                            enviar_email(destinatario, assunto, mensagem)
                                             df_processado.drop(index, inplace=True)
                                             salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "rejeitar" and controle_entrada:
-                                        print('\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; Score classificado como baixo.\n')
+                                        print(
+                                            '\nProposta rejeitada: Valor da prestação ultrapassa 30% da renda declarada; score classificado como baixo.\n')
+                                        # Enviar e-mail o corretor
+                                        destinatario = "drlivesey60@gmail.com"
+                                        assunto = "Proposta de Crédito rejeitada."
+                                        mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): Valor da prestação ultrapassa 30% da renda declarada; score classificado como baixo.
+Por favor, analise a proposta cuidadosamente.
+"""
+                                        enviar_email(destinatario, assunto, mensagem)
                                         df_processado.drop(index, inplace=True)
                                         salvar_estado(df_processado, nome_arquivo)
 
                                 else:
                                     print('\nProposta aceita.\n')
+                                    # Enviar e-mail o corretor
+                                    destinatario = "drlivesey60@gmail.com"
+                                    assunto = "Proposta de Crédito aceitada."
+                                    mensagem = f"""
+A proposta de crédito foi aceita. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Por favor, analise a proposta cuidadosamente.
+"""
+                                    enviar_email(destinatario, assunto, mensagem)
                                     df_processado.drop(index, inplace=True)
                                     salvar_estado(df_processado, nome_arquivo)
 
                             elif proposta == "rejeitar":
+                                motivo_concat = None
                                 if idade > 50 or row['DOENÇA PRÉ-EXIST?'] == "S":
                                     print('\nProposta de risco.\n')
-                                    decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                    decisao = input(
+                                        '\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
                                     while decisao != "enviar":
                                         print('\nEntrada inválida. (Enviar)\n')
-                                        decisao = input('\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
+                                        decisao = input(
+                                            '\nEnviar para o setor de análise de riscos? (Enviar)\n').strip().lower()
                                         if decisao == "enviar":
                                             print('\nEnviado ao setor de análise de riscos.\n')
+                                            # Enviar e-mail para o setor de análise de riscos
+                                            destinatario = "drlivesey60@gmail.com"
+                                            assunto = "Proposta de Crédito Enviada para Análise de Riscos"
+                                            mensagem = f"""
+A proposta de crédito foi enviada para análise de riscos. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Por favor, analise a proposta cuidadosamente.
+"""
+                                            enviar_email(destinatario, assunto, mensagem)
                                             df_processado.drop(index, inplace=True)
                                             salvar_estado(df_processado, nome_arquivo)
                                     if decisao == "enviar":
                                         print('\nEnviado ao setor de análise de riscos.\n')
+                                        # Enviar e-mail para o setor de análise de riscos
+                                        destinatario = "drlivesey60@gmail.com"
+                                        assunto = "Proposta de Crédito Enviada para Análise de Riscos"
+                                        mensagem = f"""
+A proposta de crédito foi enviada para análise de riscos. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Por favor, analise a proposta cuidadosamente.
+"""
+                                        enviar_email(destinatario, assunto, mensagem)
                                         df_processado.drop(index, inplace=True)
                                         salvar_estado(df_processado, nome_arquivo)
                                 else:
                                     print('\nProposta rejeitada.\n')
+                                    if row['SCORE'] < 500 and valor_prestacao < row['RENDA BRUTA']:
+                                        motivo_concat = "Proponente possuí o score classificado como baixo."
+                                    elif valor_prestacao > row['RENDA BRUTA'] and row['SCORE'] >= 500:
+                                        motivo_concat = "Valor da prestação ultrapassa 30% da renda declarada."
+                                    elif valor_prestacao_total > row['RENDA BRUTA'] and row['SCORE'] < 500:
+                                        motivo_concat = "O valor total das prestações ultrapassa 30% da renda declarada; score classificado como baixo."
+                                    elif valor_prestacao_total > row['RENDA BRUTA'] and row['SCORE'] >= 500:
+                                        motivo_concat = "O valor total das prestações ultrapassa 30% da renda declarada."
+                                    elif valor_prestacao > row['RENDA BRUTA'] and row['SCORE'] < 500:
+                                        motivo_concat = "Valor da prestação ultrapassa 30% da renda declarada; score classificado como baixo."
+                                    else:
+                                        motivo_concat = "Não definido."
+                                    # Enviar e-mail o corretor
+                                    destinatario = "drlivesey60@gmail.com"
+                                    assunto = "Proposta de Crédito rejeitada."
+                                    mensagem = f"""
+A proposta de crédito foi rejeitada. Seguem os detalhes:
+
+{dados_proposta_str} 
+
+Motivo(s): {motivo_concat}
+Por favor, analise a proposta cuidadosamente.
+"""
+                                    enviar_email(destinatario, assunto, mensagem)
                                     df_processado.drop(index, inplace=True)
                                     salvar_estado(df_processado, nome_arquivo)
 
@@ -604,7 +816,8 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                                 break
 
                             while True:
-                                continuar = input('\nDeseja continuar analisando as próximas propostas? (Sim ou Não)\n').strip().lower()
+                                continuar = input(
+                                    '\nDeseja continuar analisando as próximas propostas? (Sim ou Não)\n').strip().lower()
                                 if continuar == "não" or continuar == "n":
                                     print('\nRetornando ao bloco inicial.\n')
                                     break
@@ -619,8 +832,8 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
                     except StopIteration:
                         print('\nTodas as propostas foram analisadas.\n')
                     except KeyError:
-                        print("\nErro: A coluna 'SCORE' não foi encontrada na planilha de dados do Serasa.\n"
-                              "Verifique se a coluna está correta e tente novamente.\n")
+                        print("\nErro: A(s) planilhas carregadas não possuem as colunas necessárias para processamento de análises.\n"
+                            "Verifique se a(s) planilhas estão corretas e tente novamente.\n")
                     except Exception as ex:
                         print(f"\nErro inesperado: {ex}\n")
 
