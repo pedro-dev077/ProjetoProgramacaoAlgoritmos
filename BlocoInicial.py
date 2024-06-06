@@ -14,6 +14,8 @@ from IPython.display import display
 from datetime import datetime
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from email.mime.base import MIMEBase
+from email import encoders
 
 # Estrutura de email automático
 email = "drlivesey60@gmail.com"
@@ -78,6 +80,42 @@ def carregar_estado(nome_arquivo):
         return None
 
 
+def enviar_email_com_anexo(destinatario, assunto, mensagem, caminho_do_anexo):
+    try:
+        # Configurar servidor SMTP
+        smtp_server = "smtp.gmail.com"
+        smtp_port = 587  # Porta para TLS
+
+        # Configurar mensagem de e-mail
+        msg = MIMEMultipart()
+        msg["Subject"] = assunto
+        msg["From"] = 'drlivesey60@gmail.com'
+        msg["To"] = destinatario
+
+        # Adicionar o corpo do e-mail
+        msg.attach(MIMEText(mensagem, "plain"))
+
+        # Ler o arquivo e anexar ao e-mail
+        with open(caminho_do_anexo, "rb") as f:
+            part = MIMEBase("application", "octet-stream")
+            part.set_payload(f.read())
+            encoders.encode_base64(part)
+            part.add_header(
+                "Content-Disposition",
+                f"attachment; filename={caminho_do_anexo}",
+            )
+            msg.attach(part)
+
+        # Autenticar e enviar e-mail
+        with smtplib.SMTP(smtp_server, smtp_port) as server:
+            server.starttls()  # Iniciar conexão TLS
+            server.login(email, senha_do_email)
+            server.send_message(msg)
+
+        print("E-mail com anexo enviado com sucesso!")
+
+    except Exception as ex4:
+        print(f"Erro ao enviar e-mail com anexo: {ex4}")
 # Estrutura principal
 
 
@@ -89,6 +127,9 @@ bloco_loop = False
 df = None
 df2 = None
 df_processado = None
+
+# Inicializando uma lista para armazenar propostas aceitas
+propostas_aceitas = []
 
 try:
     while not login_loop:
@@ -452,7 +493,7 @@ Por favor, verifique o erro e tome as medidass necessárias para resolver o prob
 
                         except KeyError:
                             print("\nErro: A(s) planilhas carregadas não possuem as colunas necessárias para processamento de análises.\n"
-                            "Verifique se a(s) planilhas estão corretas e tente novamente.\n")
+                                  "Verifique se a(s) planilhas estão corretas e tente novamente.\n")
                         except Exception as ex3:
                             print(f"\nErro inesperado: {ex3}\n")
 
@@ -729,6 +770,7 @@ Por favor, analise a proposta cuidadosamente.
                                 else:
                                     print('\nProposta aceita.\n')
                                     # Enviar e-mail o corretor
+                                    propostas_aceitas.append(row.to_dict())
                                     destinatario = "drlivesey60@gmail.com"
                                     assunto = "Proposta de Crédito aceitada."
                                     mensagem = f"""
@@ -833,15 +875,25 @@ Por favor, analise a proposta cuidadosamente.
                         print('\nTodas as propostas foram analisadas.\n')
                     except KeyError:
                         print("\nErro: A(s) planilhas carregadas não possuem as colunas necessárias para processamento de análises.\n"
-                            "Verifique se a(s) planilhas estão corretas e tente novamente.\n")
+                              "Verifique se a(s) planilhas estão corretas e tente novamente.\n")
                     except Exception as ex:
                         print(f"\nErro inesperado: {ex}\n")
 
             # Fim da funcionalidade 3 (três)
             elif funcionalidade == 4:
                 print('\nOpção 4 acessada.\n'
-                      '>Gerar relatório de propostas aceitas<\n'
-                      'Opção indisponível no momento.\n')
+                      '>Gerar relatório de propostas aceitas<\n')
+                if propostas_aceitas:
+                    print("\nGerando arquivo Excel com as propostas aceitas...\n")
+                    df_aceitas = pd.DataFrame(propostas_aceitas)
+                    caminho_do_arquivo = 'propostas_aceitas.xlsx'
+                    df_aceitas.to_excel(caminho_do_arquivo, index=False)
+                    print("\nArquivo Excel 'propostas_aceitas.xlsx' gerado com sucesso.\n")
+                    # Enviar email com o relatório anexado
+                    enviar_email_com_anexo("drlivesey60@gmail.com", "Relatório de Propostas Aceitas",
+                                           "Segue em anexo o relatório de propostas aceitas.", caminho_do_arquivo)
+                else:
+                    print("\nNenhuma proposta aceita até o momento.\n")
 
             elif funcionalidade == 5:
                 print('\nOpção 5 acessada.\n'
